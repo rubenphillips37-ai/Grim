@@ -1,0 +1,382 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Blood Ties - Animated Story</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            width: 100%;
+            height: 100vh;
+            background: #000;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-family: 'Arial', sans-serif;
+            overflow: hidden;
+        }
+
+        .container {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            background: #000;
+        }
+
+        .scene {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            opacity: 0;
+            transition: opacity 0.5s ease-in-out;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow: hidden;
+        }
+
+        .scene.active {
+            opacity: 1;
+        }
+
+        .scene img {
+            max-width: 100%;
+            max-height: 100%;
+            object-fit: contain;
+        }
+
+        .text-overlay {
+            position: absolute;
+            bottom: 40px;
+            left: 0;
+            right: 0;
+            text-align: center;
+            color: #ff6b35;
+            font-size: 24px;
+            font-weight: bold;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            text-shadow: 2px 2px 8px rgba(0, 0, 0, 0.8);
+            animation: fadeInText 0.8s ease-in;
+        }
+
+        @keyframes fadeInText {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .pan-left {
+            animation: panLeft 6s ease-in-out forwards;
+        }
+
+        .pan-right {
+            animation: panRight 6s ease-in-out forwards;
+        }
+
+        .zoom-in {
+            animation: zoomIn 6s ease-in-out forwards;
+        }
+
+        .zoom-out {
+            animation: zoomOut 6s ease-in-out forwards;
+        }
+
+        .subtle-float {
+            animation: subtleFloat 6s ease-in-out forwards;
+        }
+
+        @keyframes panLeft {
+            from {
+                transform: translateX(0);
+            }
+            to {
+                transform: translateX(-50px);
+            }
+        }
+
+        @keyframes panRight {
+            from {
+                transform: translateX(0);
+            }
+            to {
+                transform: translateX(50px);
+            }
+        }
+
+        @keyframes zoomIn {
+            from {
+                transform: scale(1);
+            }
+            to {
+                transform: scale(1.1);
+            }
+        }
+
+        @keyframes zoomOut {
+            from {
+                transform: scale(1.1);
+            }
+            to {
+                transform: scale(1);
+            }
+        }
+
+        @keyframes subtleFloat {
+            0%, 100% {
+                transform: translateY(0);
+            }
+            50% {
+                transform: translateY(-20px);
+            }
+        }
+
+        .controls {
+            position: absolute;
+            bottom: 20px;
+            left: 20px;
+            z-index: 100;
+            display: flex;
+            gap: 10px;
+        }
+
+        button {
+            padding: 10px 20px;
+            background: #ff6b35;
+            color: #000;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: bold;
+            font-size: 14px;
+            transition: background 0.3s;
+        }
+
+        button:hover {
+            background: #ff8555;
+        }
+
+        .progress {
+            position: absolute;
+            top: 20px;
+            left: 20px;
+            color: #ff6b35;
+            font-size: 14px;
+            z-index: 100;
+        }
+
+        .progress-bar {
+            position: absolute;
+            top: 0;
+            left: 0;
+            height: 3px;
+            background: #ff6b35;
+            transition: width 0.1s linear;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="progress-bar"></div>
+        <div class="progress">
+            <span id="current">1</span> / <span id="total">12</span>
+        </div>
+
+        <div id="scenes"></div>
+
+        <div class="controls">
+            <button id="playBtn">▶ Play</button>
+            <button id="pauseBtn">⏸ Pause</button>
+            <button id="resetBtn">↻ Reset</button>
+        </div>
+    </div>
+
+    <script>
+        // Scene data with narrative text and animations
+        const scenes = [
+            {
+                text: "BLOOD TIES ISN'T JUST A CLUB",
+                animation: "zoom-in",
+                duration: 6000,
+                background: "linear-gradient(135deg, #1a0000 0%, #330000 100%)"
+            },
+            {
+                text: "IT'S OUR VOW",
+                animation: "pan-left",
+                duration: 6000,
+                background: "linear-gradient(135deg, #330000 0%, #660000 100%)"
+            },
+            {
+                text: "OUR LOVE",
+                animation: "zoom-out",
+                duration: 6000,
+                background: "linear-gradient(135deg, #660000 0%, #990000 100%)"
+            },
+            {
+                text: "OUR FAMILY",
+                animation: "subtle-float",
+                duration: 6000,
+                background: "linear-gradient(135deg, #990000 0%, #cc0000 100%)"
+            },
+            {
+                text: "FOREVER",
+                animation: "pan-right",
+                duration: 6000,
+                background: "linear-gradient(135deg, #cc0000 0%, #ff3300 100%)"
+            },
+            {
+                text: "THEY PROTECT HOME",
+                animation: "zoom-in",
+                duration: 6000,
+                background: "linear-gradient(135deg, #1a1a1a 0%, #333333 100%)"
+            },
+            {
+                text: "NOBODY WALKS AWAY",
+                animation: "pan-left",
+                duration: 6000,
+                background: "linear-gradient(135deg, #333333 0%, #4d4d4d 100%)"
+            },
+            {
+                text: "WE ARE ONE",
+                animation: "subtle-float",
+                duration: 6000,
+                background: "linear-gradient(135deg, #4d4d4d 0%, #666666 100%)"
+            },
+            {
+                text: "BOUND BY LOYALTY",
+                animation: "zoom-out",
+                duration: 6000,
+                background: "linear-gradient(135deg, #1a0000 0%, #330000 100%)"
+            },
+            {
+                text: "UNITED IN PURPOSE",
+                animation: "pan-right",
+                duration: 6000,
+                background: "linear-gradient(135deg, #330000 0%, #660000 100%)"
+            },
+            {
+                text: "LEGENDS DON'T DIE",
+                animation: "zoom-in",
+                duration: 6000,
+                background: "linear-gradient(135deg, #990000 0%, #cc0000 100%)"
+            },
+            {
+                text: "THEY RUN FOREVER",
+                animation: "subtle-float",
+                duration: 6000,
+                background: "linear-gradient(135deg, #cc0000 0%, #ff3300 100%)"
+            }
+        ];
+
+        let currentSceneIndex = 0;
+        let isPlaying = false;
+        let animationTimeout = null;
+
+        const container = document.getElementById('scenes');
+        const playBtn = document.getElementById('playBtn');
+        const pauseBtn = document.getElementById('pauseBtn');
+        const resetBtn = document.getElementById('resetBtn');
+        const progressBar = document.querySelector('.progress-bar');
+        const currentSpan = document.getElementById('current');
+        const totalSpan = document.getElementById('total');
+
+        // Create scene elements
+        scenes.forEach((scene, index) => {
+            const sceneDiv = document.createElement('div');
+            sceneDiv.className = 'scene';
+            sceneDiv.innerHTML = `
+                <div style="
+                    position: absolute;
+                    width: 100%;
+                    height: 100%;
+                    background: ${scene.background};
+                    z-index: 1;
+                "></div>
+                <div style="position: relative; z-index: 2; text-align: center; width: 100%; height: 100%; display: flex; flex-direction: column; justify-content: center; align-items: center;">
+                    <div class="text-overlay ${scene.animation}">${scene.text}</div>
+                </div>
+            `;
+            container.appendChild(sceneDiv);
+        });
+
+        totalSpan.textContent = scenes.length;
+
+        function showScene(index) {
+            const sceneElements = document.querySelectorAll('.scene');
+            sceneElements.forEach((el, i) => {
+                el.classList.toggle('active', i === index);
+            });
+            currentSpan.textContent = index + 1;
+            updateProgressBar();
+        }
+
+        function updateProgressBar() {
+            const progress = ((currentSceneIndex + 1) / scenes.length) * 100;
+            progressBar.style.width = progress + '%';
+        }
+
+        function nextScene() {
+            if (currentSceneIndex < scenes.length - 1) {
+                currentSceneIndex++;
+                showScene(currentSceneIndex);
+                
+                if (isPlaying) {
+                    scheduleNextScene();
+                }
+            } else if (isPlaying) {
+                isPlaying = false;
+                playBtn.textContent = '▶ Play';
+            }
+        }
+
+        function scheduleNextScene() {
+            clearTimeout(animationTimeout);
+            animationTimeout = setTimeout(() => {
+                nextScene();
+            }, scenes[currentSceneIndex].duration);
+        }
+
+        function play() {
+            isPlaying = true;
+            playBtn.textContent = '▶ Playing...';
+            if (currentSceneIndex === scenes.length - 1) {
+                currentSceneIndex = 0;
+            }
+            showScene(currentSceneIndex);
+            scheduleNextScene();
+        }
+
+        function pause() {
+            isPlaying = false;
+            clearTimeout(animationTimeout);
+            playBtn.textContent = '▶ Play';
+        }
+
+        function reset() {
+            isPlaying = false;
+            clearTimeout(animationTimeout);
+            currentSceneIndex = 0;
+            showScene(currentSceneIndex);
+            playBtn.textContent = '▶ Play';
+        }
+
+        playBtn.addEventListener('click', play);
+        pauseBtn.addEventListener('click', pause);
+        resetBtn.addEventListener('click', reset);
+
+        // Initialize
+        showScene(0);
+    </script>
+</body>
+</html>
